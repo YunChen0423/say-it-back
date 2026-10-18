@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Turn online drama into English practice." />
+    <title>Reply Arena — Learn English where the internet fights back</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Reply Arena home">
+        <span class="brand-mark">R!</span>
+        <span>Reply Arena</span>
+      </a>
+      <div class="status-pill"><span></span> Prototype · Local simulation</div>
+    </header>
+
+    <main>
+      <section id="setupView" class="setup-view">
+        <div class="hero-copy">
+          <p class="eyebrow">ENGLISH FOR PEOPLE WITH OPINIONS</p>
+          <h1>Bring your own <em>drama.</em></h1>
+          <p class="lede">Saw a terrible take online? Drop it here. We'll turn the urge to reply into English practice.</p>
+          <div class="proof-row">
+            <span>⚡ 3-minute rounds</span>
+            <span>🗯️ Fictional commenters</span>
+            <span>🧠 Private language coach</span>
+          </div>
+        </div>
+
+        <div class="setup-card">
+          <div class="step-label"><span>01</span> Paste the take</div>
+          <label class="sr-only" for="dramaInput">Paste a controversial opinion</label>
+          <textarea id="dramaInput" maxlength="280" placeholder="Paste a post, comment, or opinion that makes you want to reply…"></textarea>
+          <div class="input-meta">
+            <button id="surpriseBtn" class="text-button" type="button">↻ Surprise me</button>
+            <span id="charCount">0 / 280</span>
+          </div>
+
+          <div class="step-label second"><span>02</span> Pick the heat</div>
+          <div class="heat-options" role="radiogroup" aria-label="Choose comment section intensity">
+            <button class="heat-option" data-heat="chill" type="button"><b>🙂 Chill</b><small>Friendly disagreement</small></button>
+            <button class="heat-option active" data-heat="spicy" type="button"><b>🌶️ Spicy</b><small>Confident pushback</small></button>
+            <button class="heat-option" data-heat="chaos" type="button"><b>🔥 Chaos</b><small>Internet at its finest</small></button>
+          </div>
+          <button id="enterArenaBtn" class="primary-button" type="button">Turn it into an arena <span>→</span></button>
+          <p class="safety-note">Real names are hidden. Personal attacks don't score.</p>
+        </div>
+
+        <div class="starter-section">
+          <div>
+            <p class="eyebrow">OR STEAL A STARTER</p>
+            <h2>Which bad take is hardest to ignore?</h2>
+          </div>
+          <div id="starterGrid" class="starter-grid"></div>
+        </div>
+      </section>
+
+      <section id="arenaView" class="arena-view hidden" aria-live="polite">
+        <aside class="coach-panel">
+          <div class="coach-heading">
+            <div class="coach-avatar">🧠</div>
+            <div><b>Private coach</b><small>Only you can see this</small></div>
+          </div>
+          <div class="mission-card">
+            <span>YOUR MISSION</span>
+            <strong id="missionText">Disagree clearly without sounding defensive.</strong>
+          </div>
+          <div class="score-stack">
+            <div><span>Clarity</span><b id="clarityScore">—</b></div>
+            <div><span>Naturalness</span><b id="naturalScore">—</b></div>
+            <div><span>Heat control</span><b id="heatScore">—</b></div>
+          </div>
+          <div id="coachTip" class="coach-tip">
+            <span>COACH'S NOTE</span>
+            <p>Write your first reply in English. Aim for one clear point—not a perfect sentence.</p>
+          </div>
+          <button id="exitBtn" class="secondary-button" type="button">← Leave arena</button>
+        </aside>
+
+        <div class="feed-shell">
+          <div class="feed-header">
+            <div>
+              <span class="live-dot"></span>
+              <b>LIVE THREAD</b>
+            </div>
+            <div><span id="roundCounter">Round 1 of 3</span><button id="resetBtn" type="button">Reset</button></div>
+          </div>
+          <article class="original-post">
+            <div class="user-row">
+              <div class="avatar avatar-orange">GG</div>
+              <div><b>@grindset_gary</b><small>Certified hot-take merchant</small></div>
+              <span>•••</span>
+            </div>
+            <p id="arenaTake"></p>
+            <div class="post-stats"><span>♡ 3.8K</span><span>💬 427</span><span>↗ Share</span></div>
+          </article>
+          <div id="comments" class="comments"></div>
+          <form id="replyForm" class="reply-box">
+            <div class="avatar avatar-you">YOU</div>
+            <div class="reply-main">
+              <label class="sr-only" for="replyInput">Write your English reply</label>
+              <textarea id="replyInput" rows="2" maxlength="320" placeholder="Write the reply you wish you could post…" required></textarea>
+              <div class="reply-actions">
+                <button id="phraseBtn" class="text-button" type="button">✨ Give me a phrase</button>
+                <button class="post-button" type="submit">Post reply</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="resultView" class="result-view hidden">
+        <div class="result-card">
+          <span class="eyebrow">THREAD CLOSED · YOU SURVIVED</span>
+          <div class="result-icon">🧊</div>
+          <h2>Calm rebuttal machine</h2>
+          <p>You stayed clear under pressure and made your point without turning it personal.</p>
+          <div class="result-scores">
+            <div><strong id="finalClarity">86</strong><span>Clarity</span></div>
+            <div><strong id="finalNatural">78</strong><span>Natural</span></div>
+            <div><strong id="finalControl">91</strong><span>Control</span></div>
+          </div>
+          <div class="phrase-earned">
+            <span>PHRASE UNLOCKED</span>
+            <strong id="earnedPhrase">“That’s not what I’m arguing.”</strong>
+            <small>We’ll bring this back in a future fight.</small>
+          </div>
+          <button id="playAgainBtn" class="primary-button" type="button">Bring more drama <span>↻</span></button>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>Reply Arena</span><span>Learn English where the internet fights back.</span></footer>
+    <script src="app.js"></script>
+  </body>
+</html>
