@@ -40,6 +40,7 @@ const phraseBank = [
 ];
 
 const state = { heat: "spicy", take: starters[0].text, round: 1, replies: [], lastScores: { clarity: 0, natural: 0, control: 0 } };
+let uploadedImages = [];
 
 const $ = (id) => document.getElementById(id);
 const setupView = $("setupView");
@@ -61,7 +62,155 @@ function renderStarters() {
   }));
 }
 
-function updateCharCount() { $("charCount").textContent = `${dramaInput.value.length} / 280`; }
+function updateCharCount() { $("charCount").textContent = `${dramaInput.value.length} / 4000`; }
+
+function setImportStatus(message, type = "working") {
+  const box = $("importStatus");
+  box.className = `import-status ${type}`;
+  box.innerHTML = `${type === "working" ? '<i></i>' : ''}<span>${escapeHtml(message)}</span>`;
+}
+
+function clearImportStatus() { $("importStatus").classList.add("hidden"); }
+
+function extractShareText(raw) {
+  return raw
+    .replace(/https?:\/\/\S+/gi, " ")
+    .replace(/复制后打开小红书[^\n]*/g, " ")
+    .replace(/[\u200b-\u200d\ufeff]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function argumentFromText(text) {
+  const cleaned = text.replace(/[#@][^\s#@]+/g, " ").replace(/\s+/g, " ").trim();
+  const sentences = cleaned.split(/(?<=[。！？!?])/).map(s => s.trim()).filter(s => s.length > 8);
+  const trigger = sentences.find(s => /应该|不该|必须|根本|就是|都|从来|永远|凭什么|谁懂|建议|没必要|离谱|普通人|年轻人|女生|男生|职场|工作|恋爱|结婚|消费/.test(s));
+  return (trigger || sentences[0] || cleaned).slice(0, 500);
+}
+
+function showImportResult(title, text) {
+  const compact = text.replace(/\s+/g, " ").trim();
+  $("importTitle").textContent = title;
+  $("importExcerpt").textContent = compact.slice(0, 260) + (compact.length > 260 ? "…" : "");
+  $("argumentInput").value = argumentFromText(compact);
+  $("importResult").classList.remove("hidden");
+  clearImportStatus();
+}
+
+function isXhsUrl(value) { return /(?:xiaohongshu\.com|xhslink\.com)/i.test(value); }
+
+async function readXhsLink() {
+  const raw = dramaInput.value.trim();
+  if (!raw) {
+    setImportStatus("Paste a Xiaohongshu link or copied share text first.", "error");
+    dramaInput.focus();
+    return;
+  }
+  if (!isXhsUrl(raw)) {
+    showImportResult("Text ready", raw);
+    return;
+  }
+  setImportStatus("Trying to read the public post…");
+  const shareText = extractShareText(raw);
+  if (shareText.length > 12) {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    showImportResult("Share text found", shareText);
+    return;
+  }
+
+  const pastedUrl = (raw.match(/https?:\/\/[^\s]+/i) || [raw])[0];
+  let url = pastedUrl;
+  try {
+    const parsed = new URL(pastedUrl);
+    url = `${parsed.origin}${parsed.pathname}`;
+  } catch (_) {}
+  try {
+    const readerUrl = `https://r.jina.ai/http://${url.replace(/^https?:\/\//, "")}`;
+    const response = await Promise.race([
+      fetch(readerUrl, { headers: { Accept: "text/plain" } }),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 9000))
+    ]);
+    if (!response.ok) throw new Error("blocked");
+    const text = await response.text();
+    const useful = text.replace(/^Title:.*$/m, "").replace(/^URL Source:.*$/m, "").replace(/^Markdown Content:.*$/m, "").trim();
+    if (useful.length < 20) throw new Error("empty");
+    showImportResult("Public post content found", useful);
+  } catch (_) {
+    setImportStatus("Xiaohongshu blocked link-only reading. Paste the copied share text, or switch to Screenshots—no need to crop them.", "error");
+  }
+}
+
+function switchSource(source) {
+  document.querySelectorAll(".source-tab").forEach(tab => {
+    const active = tab.dataset.source === source;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", String(active));
+  });
+  $("linkPanel").classList.toggle("hidden", source !== "link");
+  $("imagePanel").classList.toggle("hidden", source !== "image");
+  clearImportStatus();
+}
+
+function addImages(files) {
+  const incoming = [...files].filter(file => file.type.startsWith("image/"));
+  uploadedImages = [...uploadedImages, ...incoming].slice(0, 12);
+  renderImageQueue();
+}
+
+function renderImageQueue() {
+  const queue = $("imageQueue");
+  queue.innerHTML = uploadedImages.map((file, index) => `
+    <div class="image-chip">
+      <img src="${URL.createObjectURL(file)}" alt="Screenshot ${index + 1}" />
+      <span>${index + 1}</span>
+      <button type="button" data-remove-image="${index}" aria-label="Remove screenshot ${index + 1}">×</button>
+    </div>`).join("");
+  $("scanImagesBtn").disabled = uploadedImages.length === 0;
+  $("scanHint").textContent = uploadedImages.length ? `${uploadedImages.length} image${uploadedImages.length > 1 ? "s" : ""} · processed locally` : "Images stay in this browser";
+  queue.querySelectorAll("[data-remove-image]").forEach(button => button.addEventListener("click", () => {
+    uploadedImages.splice(Number(button.dataset.removeImage), 1);
+    renderImageQueue();
+  }));
+}
+
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    script.onload = () => resolve(window.Tesseract);
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+async function scanImages() {
+  if (!uploadedImages.length) return;
+  $("scanImagesBtn").disabled = true;
+  setImportStatus("Loading the on-device text reader…");
+  try {
+    const Tesseract = await loadTesseract();
+    const chunks = [];
+    for (let i = 0; i < uploadedImages.length; i += 1) {
+      setImportStatus(`Reading screenshot ${i + 1} of ${uploadedImages.length}…`);
+      const result = await Tesseract.recognize(uploadedImages[i], "chi_sim+eng", {
+        logger: progress => {
+          if (progress.status === "recognizing text") {
+            setImportStatus(`Reading screenshot ${i + 1} of ${uploadedImages.length} · ${Math.round(progress.progress * 100)}%`);
+          }
+        }
+      });
+      chunks.push(result.data.text);
+    }
+    const text = chunks.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    if (!text) throw new Error("No text found");
+    showImportResult(`${uploadedImages.length} screenshot${uploadedImages.length > 1 ? "s" : ""} read`, text);
+  } catch (_) {
+    setImportStatus("I couldn't read these images. Try clearer screenshots, or copy the post text into the Link or text tab.", "error");
+  } finally {
+    $("scanImagesBtn").disabled = uploadedImages.length === 0;
+  }
+}
 
 function normalizeTake(raw) {
   const clean = raw.trim();
@@ -94,7 +243,8 @@ function escapeHtml(text) {
 }
 
 function startArena() {
-  state.take = normalizeTake(dramaInput.value);
+  const importedArgument = $("argumentInput").value.trim();
+  state.take = normalizeTake(importedArgument || dramaInput.value);
   state.round = 1;
   state.replies = [];
   state.lastScores = { clarity: 0, natural: 0, control: 0 };
@@ -188,6 +338,17 @@ function backToSetup() {
 
 renderStarters();
 dramaInput.addEventListener("input", updateCharCount);
+document.querySelectorAll(".source-tab").forEach(tab => tab.addEventListener("click", () => switchSource(tab.dataset.source)));
+$("readLinkBtn").addEventListener("click", readXhsLink);
+$("imageInput").addEventListener("change", event => addImages(event.target.files));
+$("dropZone").addEventListener("dragover", event => { event.preventDefault(); $("dropZone").classList.add("dragging"); });
+$("dropZone").addEventListener("dragleave", () => $("dropZone").classList.remove("dragging"));
+$("dropZone").addEventListener("drop", event => { event.preventDefault(); $("dropZone").classList.remove("dragging"); addImages(event.dataTransfer.files); });
+$("scanImagesBtn").addEventListener("click", scanImages);
+$("clearImportBtn").addEventListener("click", () => {
+  $("importResult").classList.add("hidden");
+  $("argumentInput").value = "";
+});
 $("surpriseBtn").addEventListener("click", () => {
   dramaInput.value = starters[Math.floor(Math.random() * starters.length)].text;
   updateCharCount();

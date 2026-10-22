@@ -23,6 +23,12 @@ Chinese-speaking intermediate English learners who can read English but freeze w
 5. Receive private feedback on clarity, naturalness, tone, and persuasion.
 6. Save one reusable phrase and encounter it again later.
 
+## Import beta
+
+- Link or text: accepts Xiaohongshu copied share text and extracts the human-readable portion before the URL. Link-only imports attempt a public-page read and fail transparently when Xiaohongshu blocks access.
+- Screenshots: accepts up to 12 images with drag/drop, preview, and removal. OCR runs in the visitor's browser with Chinese and English recognition; screenshots are not stored by Reply Arena.
+- Review step: imported text becomes a short, editable “take you want to challenge” before it enters the arena. This keeps imperfect OCR or noisy social posts from silently becoming the exercise prompt.
+
 ## MVP boundaries
 
 - Simulated characters only; no real-user social graph.

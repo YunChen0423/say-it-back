@@ -16,7 +16,7 @@
         <span class="brand-mark">R!</span>
         <span>Reply Arena</span>
       </a>
-      <div class="status-pill"><span></span> Prototype · Local simulation</div>
+      <div class="status-pill"><span></span> Prototype · Xiaohongshu import beta</div>
     </header>
 
     <main>
@@ -33,12 +33,39 @@
         </div>
 
         <div class="setup-card">
-          <div class="step-label"><span>01</span> Paste the take</div>
+          <div class="step-label"><span>01</span> Bring the drama</div>
+          <div class="source-tabs" role="tablist" aria-label="Choose an import method">
+            <button class="source-tab active" data-source="link" type="button" role="tab" aria-selected="true">🔗 Link or text</button>
+            <button class="source-tab" data-source="image" type="button" role="tab" aria-selected="false">🖼️ Screenshots</button>
+          </div>
+          <div id="linkPanel" class="source-panel">
           <label class="sr-only" for="dramaInput">Paste a controversial opinion</label>
-          <textarea id="dramaInput" maxlength="280" placeholder="Paste a post, comment, or opinion that makes you want to reply…"></textarea>
+          <textarea id="dramaInput" maxlength="4000" placeholder="Paste a Xiaohongshu link, share text, post, or opinion…"></textarea>
           <div class="input-meta">
             <button id="surpriseBtn" class="text-button" type="button">↻ Surprise me</button>
-            <span id="charCount">0 / 280</span>
+            <span id="charCount">0 / 4000</span>
+          </div>
+          <button id="readLinkBtn" class="import-button" type="button"><span>✦</span><b>Read Xiaohongshu post</b><small>Best with copied share text + link</small></button>
+          </div>
+
+          <div id="imagePanel" class="source-panel hidden">
+            <input id="imageInput" class="sr-only" type="file" accept="image/*" multiple />
+            <label id="dropZone" class="drop-zone" for="imageInput">
+              <span class="drop-icon">＋</span>
+              <strong>Upload screenshots</strong>
+              <small>Choose several images or drag them here</small>
+            </label>
+            <div id="imageQueue" class="image-queue"></div>
+            <button id="scanImagesBtn" class="import-button" type="button" disabled><span>⌁</span><b>Read screenshots</b><small id="scanHint">Images stay in this browser</small></button>
+          </div>
+
+          <div id="importStatus" class="import-status hidden" aria-live="polite"></div>
+          <div id="importResult" class="import-result hidden">
+            <div><span>IMPORT PREVIEW</span><button id="clearImportBtn" type="button">Clear</button></div>
+            <strong id="importTitle">Post found</strong>
+            <p id="importExcerpt"></p>
+            <label for="argumentInput">The take you want to challenge</label>
+            <textarea id="argumentInput" maxlength="500" placeholder="Edit this into one arguable sentence…"></textarea>
           </div>
 
           <div class="step-label second"><span>02</span> Pick the heat</div>
@@ -48,7 +75,7 @@
             <button class="heat-option" data-heat="chaos" type="button"><b>🔥 Chaos</b><small>Internet at its finest</small></button>
           </div>
           <button id="enterArenaBtn" class="primary-button" type="button">Turn it into an arena <span>→</span></button>
-          <p class="safety-note">Real names are hidden. Personal attacks don't score.</p>
+          <p class="safety-note">Screenshots are processed in your browser. Real names are hidden; personal attacks don't score.</p>
         </div>
 
         <div class="starter-section">
