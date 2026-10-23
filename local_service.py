@@ -1,6 +1,7 @@
 """Say It personal trial. Run: python3 local_service.py [--lan]."""
 import argparse
 import json
+import os
 import re
 import secrets
 import threading
@@ -10,9 +11,10 @@ from http.cookies import SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+import scene_engine
 
 ROOT = Path(__file__).resolve().parent
-PAIR = secrets.token_urlsafe(24)
+PAIR = os.environ.get('SAYIT_PAIR') or secrets.token_urlsafe(24)
 JOBS = {}
 LOCK = threading.Lock()
 
@@ -128,7 +130,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path)
         if path.path == '/api/health':
-            return self.reply({'local': True, 'paired': self.paired()})
+            return self.reply({'local': True, 'paired': self.paired(), 'ai_ready': bool(scene_engine.API_KEY)})
         if path.path.startswith('/api/jobs/'):
             if not self.paired():
                 return self.reply({'message': '请从电脑提供的配对链接打开'}, 403)
@@ -147,6 +149,36 @@ class Handler(SimpleHTTPRequestHandler):
         origin = self.headers.get('Origin')
         if not self.paired() or (origin and origin != 'http://' + self.headers.get('Host', '')):
             return self.reply({'message': '请从配对链接打开此页面'}, 403)
+        if self.path in ('/api/model', '/api/scenes', '/api/reply'):
+            try:
+                limit = 36_000_000 if self.path == '/api/scenes' else 12000
+                length = int(self.headers.get('Content-Length', 0))
+                if not 0 < length <= limit:
+                    raise ValueError('内容过大，请减少图片数量后重试')
+                payload = json.loads(self.rfile.read(length))
+                if not isinstance(payload, dict):
+                    raise ValueError('请求格式不正确')
+                if self.path == '/api/model':
+                    # Only the local computer can change credentials. Never return the key.
+                    if self.client_address[0] not in ('127.0.0.1', '::1'):
+                        raise ValueError('请在电脑本机设置密钥')
+                    key = str(payload.get('key', '')).strip()
+                    if not key or len(key) > 500 or '\n' in key:
+                        raise ValueError('请输入有效的 DeepSeek API Key')
+                    previous = scene_engine.API_KEY
+                    scene_engine.API_KEY = key
+                    try:
+                        scene_engine.complete('Return JSON only.', 'Return {"ok":true}')
+                    except Exception:
+                        scene_engine.API_KEY = previous
+                        raise
+                    return self.reply({'ready': True})
+                result = scene_engine.new_scene(payload) if self.path == '/api/scenes' else scene_engine.reply_scene(payload)
+                return self.reply(result)
+            except ValueError as exc:
+                return self.reply({'message': str(exc)}, 400)
+            except Exception:
+                return self.reply({'message': '生成遇到问题，请稍后重试'}, 502)
         if self.path != '/api/jobs':
             return self.reply({'message': '不存在的接口'}, 404)
         try:
