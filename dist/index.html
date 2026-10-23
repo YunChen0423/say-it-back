@@ -93,19 +93,29 @@
       </section>
 
       <section id="arenaView" class="arena-view hidden" aria-live="polite">
-        <aside class="coach-panel">
+        <aside id="coachPanel" class="coach-panel">
           <div class="coach-heading">
             <div class="coach-avatar">🧠</div>
-            <div><b>Private coach</b><small>Only you can see this</small></div>
+            <div><b>私教 · Coach</b><small>只给你支招，不发到评论区</small></div>
           </div>
           <div class="mission-card">
             <span>YOUR MISSION</span>
             <strong id="missionText">Disagree clearly without sounding defensive.</strong>
           </div>
           <div id="coachTip" class="coach-tip">
-            <span>COACH'S NOTE</span>
-            <p>Write your first reply in English. Aim for one clear point—not a perfect sentence.</p>
+            <div class="coach-note-heading"><b>COACH'S NOTE</b><button id="coachBadge" type="button" class="hidden">新建议 · 已读 ✓</button></div>
+            <div id="coachNotes"><p>先说出你的观点，我会分析对方的招式，给你三种不同火力的表达。</p></div>
           </div>
+          <section class="coach-chat" aria-label="私教问答">
+            <b>这句怎么怼？直接问。</b>
+            <div id="coachChat" class="coach-chat-history" role="log" aria-live="polite"></div>
+            <form id="coachForm">
+              <label for="coachInput" class="sr-only">问 Coach 一个表达问题</label>
+              <textarea id="coachInput" rows="2" maxlength="2000" placeholder="“别偷换概念”怎么说？我这句够自然吗？" required></textarea>
+              <button id="askCoachBtn" type="submit">问 Coach →</button>
+            </form>
+            <p id="coachStatus" role="status"></p>
+          </section>
           <button id="exitBtn" class="secondary-button" type="button">← Leave arena</button>
         </aside>
 
@@ -143,6 +153,8 @@
           </form>
         </div>
       </section>
+
+      <button id="coachAlert" class="coach-alert hidden" type="button" aria-live="polite">🔥 Coach 有新建议 · 查看</button>
 
       <section id="resultView" class="result-view hidden">
         <div class="result-card">

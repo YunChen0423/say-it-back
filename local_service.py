@@ -116,6 +116,10 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
     def paired(self):
+        # Local computer requests need no manual pairing link. Keep LAN devices paired.
+        host = urlsplit('http://' + self.headers.get('Host', '')).hostname
+        if self.client_address[0] in ('127.0.0.1', '::1') and host in ('127.0.0.1', 'localhost', '::1'):
+            return True
         cookies = SimpleCookie(self.headers.get('Cookie', ''))
         return 'sayit_pair' in cookies and secrets.compare_digest(cookies['sayit_pair'].value, PAIR)
 
@@ -151,7 +155,7 @@ class Handler(SimpleHTTPRequestHandler):
         origin = self.headers.get('Origin')
         if not self.paired() or (origin and origin != 'http://' + self.headers.get('Host', '')):
             return self.reply({'message': '请从配对链接打开此页面'}, 403)
-        if self.path in ('/api/model', '/api/scenes', '/api/reply'):
+        if self.path in ('/api/model', '/api/scenes', '/api/reply', '/api/coach'):
             try:
                 limit = 36_000_000 if self.path == '/api/scenes' else 12000
                 length = int(self.headers.get('Content-Length', 0))
@@ -175,7 +179,10 @@ class Handler(SimpleHTTPRequestHandler):
                         scene_engine.API_KEY = previous
                         raise
                     return self.reply({'ready': True})
-                result = scene_engine.new_scene(payload) if self.path == '/api/scenes' else scene_engine.reply_scene(payload)
+                if self.path == '/api/coach':
+                    result = scene_engine.ask_coach(payload)
+                else:
+                    result = scene_engine.new_scene(payload) if self.path == '/api/scenes' else scene_engine.reply_scene(payload)
                 return self.reply(result)
             except ValueError as exc:
                 return self.reply({'message': str(exc)}, 400)
