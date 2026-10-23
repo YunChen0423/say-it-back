@@ -1,4 +1,4 @@
-"""Say It personal trial. Run: python3 local_service.py [--lan]."""
+"""不服来 Say · Say It Back personal trial. Run: python3 local_service.py [--lan]."""
 import argparse
 import json
 import os
@@ -12,6 +12,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 import scene_engine
+from local_config import read_api_key
 
 ROOT = Path(__file__).resolve().parent
 PAIR = os.environ.get('SAYIT_PAIR') or secrets.token_urlsafe(24)
@@ -130,6 +131,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path)
         if path.path == '/api/health':
+            scene_engine.API_KEY = read_api_key()
             return self.reply({'local': True, 'paired': self.paired(), 'ai_ready': bool(scene_engine.API_KEY)})
         if path.path.startswith('/api/jobs/'):
             if not self.paired():
@@ -162,9 +164,9 @@ class Handler(SimpleHTTPRequestHandler):
                     # Only the local computer can change credentials. Never return the key.
                     if self.client_address[0] not in ('127.0.0.1', '::1'):
                         raise ValueError('请在电脑本机设置密钥')
-                    key = str(payload.get('key', '')).strip()
+                    key = str(payload.get('key', '')).strip() or read_api_key()
                     if not key or len(key) > 500 or '\n' in key:
-                        raise ValueError('请输入有效的 DeepSeek API Key')
+                        raise ValueError('请填写 API Key，或先在本机 .env 中填写 DEEPSEEK_API_KEY 后再连接')
                     previous = scene_engine.API_KEY
                     scene_engine.API_KEY = key
                     try:

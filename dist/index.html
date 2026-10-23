@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Turn online drama into English practice." />
-    <title>有话说 Say It — 把想说的话，练成英语</title>
+    <meta name="description" content="不服来 Say：把你想回的帖子，变成英语表达练习。这话，我有意见。" />
+    <meta property="og:title" content="不服来 Say · Say It Back" />
+    <meta property="og:description" content="这话，我有意见。用英语说个痛快。" />
+    <title>不服来 Say · Say It Back — 英语情景表达练习</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -12,11 +14,10 @@
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="#" aria-label="有话说首页">
+      <a class="brand" href="#" aria-label="不服来 Say 首页">
         <span class="brand-mark">S!</span>
-        <span>有话说 <small>Say It</small></span>
+        <span>不服来 Say <small>Say It Back</small></span>
       </a>
-      <button id="modelBtn" class="model-button" type="button">连接 DeepSeek</button>
     </header>
 
     <main>
@@ -45,7 +46,7 @@
             <button id="surpriseBtn" class="text-button" type="button">↻ Surprise me</button>
             <span id="charCount">0 / 4000</span>
           </div>
-          <button id="readLinkBtn" class="import-button" type="button"><span>✦</span><b>读取帖子和评论</b><small id="connectionHint">正在检查本机读取服务…</small></button>
+          <button id="readLinkBtn" class="import-button" type="button"><span>✦</span><b>读取帖子和评论</b><small id="connectionHint">正在准备情景…</small></button>
           <p id="localHelp" class="local-help hidden">评论读取需要电脑服务运行。电脑启动后，用它提供的配对链接打开；手机请与电脑连接同一 Wi-Fi。截图和文字入口可以直接使用。</p>
           </div>
 
@@ -164,17 +165,7 @@
       </section>
     </main>
 
-    <footer><span>有话说 · Say It</span><span>把想说的话，练成英语。</span></footer>
-    <dialog id="modelDialog" class="model-dialog">
-      <button id="closeModelBtn" class="close-dialog" type="button" aria-label="关闭">×</button>
-      <h2>让评论区接上脑子。</h2>
-      <p>连接 DeepSeek 后，才能理解截图、生成对应情景，并根据你的发言继续对话。</p>
-      <label for="modelKey">DeepSeek API Key</label>
-      <input id="modelKey" type="password" autocomplete="off" placeholder="在电脑本机填写，不用发到聊天里">
-      <p class="voice-hint">仅在本机服务内存中使用，重启需重新填写。截图、文字和发言会发送至 DeepSeek 官方 API，并产生模型调用费用。</p>
-      <button id="connectModelBtn" class="primary-button" type="button">验证并连接</button>
-      <p id="modelStatus" role="status"></p>
-    </dialog>
+    <footer><span>不服来 Say · Say It Back</span><span>把想说的话，练成英语。</span></footer>
     <script src="scene-app.js"></script>
   </body>
 </html>

@@ -1,3 +1,6 @@
 .local/
 __pycache__/
 *.tar.gz
+.env
+.env.*
+!.env.example

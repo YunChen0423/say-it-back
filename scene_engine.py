@@ -5,29 +5,46 @@ import os
 import re
 import secrets
 import threading
+import ssl
+import sys
+from pathlib import Path
 import urllib.error
 import urllib.request
+from local_config import read_api_key
 
-API_KEY = os.environ.get('DEEPSEEK_API_KEY', '')
+sys.path.insert(0, str(Path(__file__).resolve().parent / '.local' / 'python-deps'))
+try:
+    import truststore
+    TLS_CONTEXT = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+except ImportError:
+    TLS_CONTEXT = ssl.create_default_context()
+
+API_KEY = read_api_key()
 SCENES = {}
 LOCK = threading.Lock()
 
 
 def complete(system, content):
     if not API_KEY:
-        raise ValueError('请先在右上角「连接 DeepSeek」填入 API Key')
+        raise ValueError('请在本机 .env 填写 DEEPSEEK_API_KEY 后刷新页面')
     body = json.dumps({'model': 'deepseek-flash', 'thinking': {'type': 'disabled'},
                        'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': content}],
                        'response_format': {'type': 'json_object'}, 'max_tokens': 3500}, ensure_ascii=False).encode()
     request = urllib.request.Request('https://api.deepseek.com/chat/completions', data=body,
                                      headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_KEY})
     try:
-        with urllib.request.urlopen(request, timeout=100) as response:
+        with urllib.request.urlopen(request, timeout=100, context=TLS_CONTEXT) as response:
             result = json.load(response)
         text = result['choices'][0]['message']['content']
         return json.loads(re.sub(r'^```(?:json)?\s*|\s*```$', '', text.strip()))
     except urllib.error.HTTPError as exc:
         raise ValueError({401: 'DeepSeek 密钥无效，请重新连接', 402: 'DeepSeek 余额不足', 429: '模型暂时限流，请稍后重试'}.get(exc.code, '模型请求失败，请稍后重试')) from None
+    except urllib.error.URLError as exc:
+        if isinstance(exc.reason, ssl.SSLCertVerificationError):
+            raise ValueError('HTTPS 证书校验失败，请检查本机证书信任配置；未关闭安全校验') from None
+        raise ValueError('无法连接 DeepSeek，请检查电脑网络或代理后重试') from None
+    except ssl.SSLError:
+        raise ValueError('HTTPS 证书或加密连接错误，请检查本机网络与证书配置') from None
     except (TimeoutError, OSError):
         raise ValueError('连接 DeepSeek 超时或网络不可用，请稍后重试') from None
     except (KeyError, TypeError, json.JSONDecodeError):

@@ -1,8 +1,10 @@
-# Reply Arena — Product Plan
+# 不服来 Say · Say It Back — Product Plan
+
+Brand: 不服来 Say. English name: Say It Back. Tagline: 这话，我有意见。
 
 ## Product thesis
 
-People often know enough English to understand a topic but lack the motivation and pressure to express a real opinion. Reply Arena turns the urge to respond to a provocative online take into active English practice.
+People often know enough English to understand a topic but lack the motivation and pressure to express a real opinion. 不服来 Say turns the urge to respond to a provocative online take into active English practice.
 
 The differentiator is not AI debate. It is a simulated comment section that teaches pragmatic internet English: disagreement, clarification, humor, tone, and graceful exits.
 
@@ -26,8 +28,8 @@ Chinese-speaking intermediate English learners who can read English but freeze w
 ## Import beta
 
 - Link or text: accepts Xiaohongshu copied share text and extracts the human-readable portion before the URL. Link-only imports attempt a public-page read and fail transparently when Xiaohongshu blocks access.
-- Screenshots: accepts up to 12 images with drag/drop, preview, and removal. OCR runs in the visitor's browser with Chinese and English recognition; screenshots are not stored by Reply Arena.
-- Review step: imported text becomes a short, editable “take you want to challenge” before it enters the arena. This keeps imperfect OCR or noisy social posts from silently becoming the exercise prompt.
+- Screenshots: accepts paste, drag/drop, preview, and removal. DeepSeek understands original screenshots; long screenshots are tiled for readability. Images are sent to the configured model, not stored by 不服来 Say.
+- Scene entry: generate an English post and fictional comments from the whole source context, then enter the scene directly. Unreadable sources are rejected rather than inserted verbatim.
 
 ## MVP boundaries
 
@@ -35,7 +37,7 @@ Chinese-speaking intermediate English learners who can read English but freeze w
 - No politics, protected-class attacks, targeted harassment, or real-person pile-ons.
 - Reward clear disagreement and wit, not insults.
 - No account, payments, streaks, or public posting in the first validation build.
-- The first prototype uses deterministic local responses so the experience can be tested without credentials. An AI runtime is the next implementation step.
+- The local trial uses DeepSeek for image understanding, scene generation and contextual replies, with browser speech input where supported. The API key is read automatically from the ignored local .env file; no canned-reply fallback.
 
 ## Success metrics
 
