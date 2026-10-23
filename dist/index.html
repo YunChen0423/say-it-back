@@ -36,7 +36,7 @@
           <div class="step-label"><span>01</span> 今天想聊什么？</div>
           <div class="source-tabs" role="tablist" aria-label="Choose an import method">
             <button class="source-tab active" data-source="link" type="button" role="tab" aria-selected="true">🔗 链接 / 文字</button>
-            <button class="source-tab" data-source="image" type="button" role="tab" aria-selected="false">🖼️ 上传截图</button>
+            <button class="source-tab" data-source="image" type="button" role="tab" aria-selected="false">🖼️ 粘贴 / 上传截图</button>
           </div>
           <div id="linkPanel" class="source-panel">
           <label class="sr-only" for="dramaInput">Paste a controversial opinion</label>
@@ -51,13 +51,15 @@
 
           <div id="imagePanel" class="source-panel hidden">
             <input id="imageInput" class="sr-only" type="file" accept="image/*" multiple />
-            <label id="dropZone" class="drop-zone" for="imageInput">
+            <label id="dropZone" class="drop-zone" for="imageInput" tabindex="0" aria-describedby="pasteHint">
               <span class="drop-icon">＋</span>
-              <strong>上传帖子或评论区截图</strong>
-              <small>支持多张图片，也可以直接拖进来</small>
+              <strong>截图，直接粘进来。</strong>
+              <small id="pasteHint">复制图片后按 <kbd>⌘ V</kbd> / <kbd>Ctrl V</kbd></small>
+              <small>也可以点选图片或拖入 · 最多 12 张</small>
             </label>
             <div id="imageQueue" class="image-queue"></div>
-            <button id="scanImagesBtn" class="import-button" type="button" disabled><span>⌁</span><b>Read screenshots</b><small id="scanHint">Images stay in this browser</small></button>
+            <p id="imageNotice" class="image-notice" aria-live="polite"></p>
+            <button id="scanImagesBtn" class="import-button" type="button" disabled><span>⌁</span><b>识别截图里的观点</b><small id="scanHint">支持多张 · 图片在本机识别</small></button>
           </div>
 
           <div id="importStatus" class="import-status hidden" aria-live="polite"></div>

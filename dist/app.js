@@ -41,6 +41,7 @@ const phraseBank = [
 
 const state = { heat: "spicy", take: starters[0].text, round: 1, replies: [], lastScores: { clarity: 0, natural: 0, control: 0 } };
 let uploadedImages = [];
+let imagePreviewUrls = [];
 let localReady = false;
 let importing = false;
 
@@ -183,24 +184,31 @@ function switchSource(source) {
 }
 
 function addImages(files) {
-  const incoming = [...files].filter(file => file.type.startsWith("image/"));
-  uploadedImages = [...uploadedImages, ...incoming].slice(0, 12);
+  const incoming = [...files].filter(file => file.type.startsWith("image/") && file.size <= 20 * 1024 * 1024);
+  const available = 12 - uploadedImages.length;
+  const accepted = incoming.slice(0, available);
+  uploadedImages.push(...accepted);
   renderImageQueue();
+  $("imageNotice").textContent = accepted.length ? `已添加 ${accepted.length} 张，共 ${uploadedImages.length} 张。可以继续粘贴。` : '未添加图片：最多 12 张，单张不超过 20 MB。';
+  if (accepted.length < [...files].length) $("imageNotice").textContent += ' 部分图片超出数量或大小限制。';
 }
 
 function renderImageQueue() {
   const queue = $("imageQueue");
+  imagePreviewUrls.forEach(url => URL.revokeObjectURL(url));
+  imagePreviewUrls = uploadedImages.map(file => URL.createObjectURL(file));
   queue.innerHTML = uploadedImages.map((file, index) => `
     <div class="image-chip">
-      <img src="${URL.createObjectURL(file)}" alt="Screenshot ${index + 1}" />
+      <img src="${imagePreviewUrls[index]}" alt="Screenshot ${index + 1}" />
       <span>${index + 1}</span>
       <button type="button" data-remove-image="${index}" aria-label="Remove screenshot ${index + 1}">×</button>
     </div>`).join("");
   $("scanImagesBtn").disabled = uploadedImages.length === 0;
-  $("scanHint").textContent = uploadedImages.length ? `${uploadedImages.length} image${uploadedImages.length > 1 ? "s" : ""} · processed locally` : "Images stay in this browser";
+  $("scanHint").textContent = uploadedImages.length ? `已选 ${uploadedImages.length} 张 · 图片在本机识别` : '支持多张 · 图片在本机识别';
   queue.querySelectorAll("[data-remove-image]").forEach(button => button.addEventListener("click", () => {
     uploadedImages.splice(Number(button.dataset.removeImage), 1);
     renderImageQueue();
+    $("imageNotice").textContent = uploadedImages.length ? `还剩 ${uploadedImages.length} 张，可以继续粘贴。` : '图片已移除，可以重新粘贴。';
   }));
 }
 
@@ -374,7 +382,19 @@ dramaInput.addEventListener("input", clearImportedContent);
 dramaInput.addEventListener("input", updateCharCount);
 document.querySelectorAll(".source-tab").forEach(tab => tab.addEventListener("click", () => switchSource(tab.dataset.source)));
 $("readLinkBtn").addEventListener("click", readXhsLink);
-$("imageInput").addEventListener("change", event => addImages(event.target.files));
+$("imageInput").addEventListener("change", event => { addImages(event.target.files); event.target.value = ''; });
+document.addEventListener('paste', event => {
+  if (setupView.classList.contains('hidden')) return;
+  const images = [...(event.clipboardData?.items || [])].filter(item => item.kind === 'file' && item.type.startsWith('image/')).map(item => item.getAsFile()).filter(Boolean);
+  if (!images.length) return;
+  event.preventDefault();
+  switchSource('image');
+  addImages(images);
+  $("dropZone").focus({preventScroll:true});
+});
+$("dropZone").addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); $("imageInput").click(); }
+});
 $("dropZone").addEventListener("dragover", event => { event.preventDefault(); $("dropZone").classList.add("dragging"); });
 $("dropZone").addEventListener("dragleave", () => $("dropZone").classList.remove("dragging"));
 $("dropZone").addEventListener("drop", event => { event.preventDefault(); $("dropZone").classList.remove("dragging"); addImages(event.dataTransfer.files); });
