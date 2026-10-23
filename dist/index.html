@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Turn online drama into English practice." />
-    <title>Reply Arena — Learn English where the internet fights back</title>
+    <title>有话说 Say It — 把想说的话，练成英语</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -12,19 +12,19 @@
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Reply Arena home">
-        <span class="brand-mark">R!</span>
-        <span>Reply Arena</span>
+      <a class="brand" href="#" aria-label="有话说首页">
+        <span class="brand-mark">S!</span>
+        <span>有话说 <small>Say It</small></span>
       </a>
-      <div class="status-pill"><span></span> Prototype · Xiaohongshu import beta</div>
+      <div class="status-pill"><span></span> 个人试用版 · 英语对话为模拟</div>
     </header>
 
     <main>
       <section id="setupView" class="setup-view">
         <div class="hero-copy">
-          <p class="eyebrow">ENGLISH FOR PEOPLE WITH OPINIONS</p>
-          <h1>Bring your own <em>drama.</em></h1>
-          <p class="lede">Saw a terrible take online? Drop it here. We'll turn the urge to reply into English practice.</p>
+          <p class="eyebrow">YOU HAVE A POINT. SAY IT.</p>
+          <h1>这话，<br>我有<em>意见。</em></h1>
+          <p class="lede">把想回的帖子带过来。<br>这一次，用英语说个痛快。</p>
           <div class="proof-row">
             <span>⚡ 3-minute rounds</span>
             <span>🗯️ Fictional commenters</span>
@@ -33,27 +33,28 @@
         </div>
 
         <div class="setup-card">
-          <div class="step-label"><span>01</span> Bring the drama</div>
+          <div class="step-label"><span>01</span> 今天想聊什么？</div>
           <div class="source-tabs" role="tablist" aria-label="Choose an import method">
-            <button class="source-tab active" data-source="link" type="button" role="tab" aria-selected="true">🔗 Link or text</button>
-            <button class="source-tab" data-source="image" type="button" role="tab" aria-selected="false">🖼️ Screenshots</button>
+            <button class="source-tab active" data-source="link" type="button" role="tab" aria-selected="true">🔗 链接 / 文字</button>
+            <button class="source-tab" data-source="image" type="button" role="tab" aria-selected="false">🖼️ 上传截图</button>
           </div>
           <div id="linkPanel" class="source-panel">
           <label class="sr-only" for="dramaInput">Paste a controversial opinion</label>
-          <textarea id="dramaInput" maxlength="4000" placeholder="Paste a Xiaohongshu link, share text, post, or opinion…"></textarea>
+          <textarea id="dramaInput" maxlength="4000" placeholder="粘贴小红书分享链接，或者直接写下让你想接话的观点…"></textarea>
           <div class="input-meta">
             <button id="surpriseBtn" class="text-button" type="button">↻ Surprise me</button>
             <span id="charCount">0 / 4000</span>
           </div>
-          <button id="readLinkBtn" class="import-button" type="button"><span>✦</span><b>Read Xiaohongshu post</b><small>Best with copied share text + link</small></button>
+          <button id="readLinkBtn" class="import-button" type="button"><span>✦</span><b>读取帖子和评论</b><small id="connectionHint">正在检查本机读取服务…</small></button>
+          <p id="localHelp" class="local-help hidden">评论读取需要电脑服务运行。电脑启动后，用它提供的配对链接打开；手机请与电脑连接同一 Wi-Fi。截图和文字入口可以直接使用。</p>
           </div>
 
           <div id="imagePanel" class="source-panel hidden">
             <input id="imageInput" class="sr-only" type="file" accept="image/*" multiple />
             <label id="dropZone" class="drop-zone" for="imageInput">
               <span class="drop-icon">＋</span>
-              <strong>Upload screenshots</strong>
-              <small>Choose several images or drag them here</small>
+              <strong>上传帖子或评论区截图</strong>
+              <small>支持多张图片，也可以直接拖进来</small>
             </label>
             <div id="imageQueue" class="image-queue"></div>
             <button id="scanImagesBtn" class="import-button" type="button" disabled><span>⌁</span><b>Read screenshots</b><small id="scanHint">Images stay in this browser</small></button>
@@ -64,17 +65,18 @@
             <div><span>IMPORT PREVIEW</span><button id="clearImportBtn" type="button">Clear</button></div>
             <strong id="importTitle">Post found</strong>
             <p id="importExcerpt"></p>
-            <label for="argumentInput">The take you want to challenge</label>
+            <div id="commentSamples" class="comment-samples"></div>
+            <label for="argumentInput">选一条你想回应的观点，也可以自己修改</label>
             <textarea id="argumentInput" maxlength="500" placeholder="Edit this into one arguable sentence…"></textarea>
           </div>
 
-          <div class="step-label second"><span>02</span> Pick the heat</div>
+          <div class="step-label second"><span>02</span> 想聊多刺激？</div>
           <div class="heat-options" role="radiogroup" aria-label="Choose comment section intensity">
             <button class="heat-option" data-heat="chill" type="button"><b>🙂 Chill</b><small>Friendly disagreement</small></button>
             <button class="heat-option active" data-heat="spicy" type="button"><b>🌶️ Spicy</b><small>Confident pushback</small></button>
             <button class="heat-option" data-heat="chaos" type="button"><b>🔥 Chaos</b><small>Internet at its finest</small></button>
           </div>
-          <button id="enterArenaBtn" class="primary-button" type="button">Turn it into an arena <span>→</span></button>
+          <button id="enterArenaBtn" class="primary-button" type="button">开始英语接话 <span>→</span></button>
           <p class="safety-note">Screenshots are processed in your browser. Real names are hidden; personal attacks don't score.</p>
         </div>
 
@@ -162,7 +164,7 @@
       </section>
     </main>
 
-    <footer><span>Reply Arena</span><span>Learn English where the internet fights back.</span></footer>
+    <footer><span>有话说 · Say It</span><span>把想说的话，练成英语。</span></footer>
     <script src="app.js"></script>
   </body>
 </html>

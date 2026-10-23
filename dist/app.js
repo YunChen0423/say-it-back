@@ -41,6 +41,8 @@ const phraseBank = [
 
 const state = { heat: "spicy", take: starters[0].text, round: 1, replies: [], lastScores: { clarity: 0, natural: 0, control: 0 } };
 let uploadedImages = [];
+let localReady = false;
+let importing = false;
 
 const $ = (id) => document.getElementById(id);
 const setupView = $("setupView");
@@ -56,6 +58,7 @@ function renderStarters() {
     </button>`).join("");
   document.querySelectorAll(".starter-card").forEach(card => card.addEventListener("click", () => {
     dramaInput.value = starters[Number(card.dataset.index)].text;
+    clearImportedContent();
     updateCharCount();
     dramaInput.focus();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -100,6 +103,7 @@ function showImportResult(title, text) {
 function isXhsUrl(value) { return /(?:xiaohongshu\.com|xhslink\.com)/i.test(value); }
 
 async function readXhsLink() {
+  if (importing) return;
   const raw = dramaInput.value.trim();
   if (!raw) {
     setImportStatus("Paste a Xiaohongshu link or copied share text first.", "error");
@@ -110,34 +114,61 @@ async function readXhsLink() {
     showImportResult("Text ready", raw);
     return;
   }
-  setImportStatus("Trying to read the public post…");
-  const shareText = extractShareText(raw);
-  if (shareText.length > 12) {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    showImportResult("Share text found", shareText);
+  if (!localReady) {
+    const shareText = extractShareText(raw);
+    if (shareText.length > 12) showImportResult("已提取分享文字（尚未读取评论）", shareText);
+    setImportStatus("评论读取服务未连接。请用电脑提供的配对链接打开，或者上传截图。", "error");
     return;
   }
-
-  const pastedUrl = (raw.match(/https?:\/\/[^\s]+/i) || [raw])[0];
-  let url = pastedUrl;
+  clearImportedContent();
+  importing = true;
+  $("readLinkBtn").disabled = true;
+  $("enterArenaBtn").disabled = true;
+  setImportStatus("正在打开电脑上的 Chrome…");
   try {
-    const parsed = new URL(pastedUrl);
-    url = `${parsed.origin}${parsed.pathname}`;
-  } catch (_) {}
-  try {
-    const readerUrl = `https://r.jina.ai/http://${url.replace(/^https?:\/\//, "")}`;
-    const response = await Promise.race([
-      fetch(readerUrl, { headers: { Accept: "text/plain" } }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 9000))
-    ]);
-    if (!response.ok) throw new Error("blocked");
-    const text = await response.text();
-    const useful = text.replace(/^Title:.*$/m, "").replace(/^URL Source:.*$/m, "").replace(/^Markdown Content:.*$/m, "").trim();
-    if (useful.length < 20) throw new Error("empty");
-    showImportResult("Public post content found", useful);
-  } catch (_) {
-    setImportStatus("Xiaohongshu blocked link-only reading. Paste the copied share text, or switch to Screenshots—no need to crop them.", "error");
+    const response = await fetch('/api/jobs', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url:raw})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message);
+    for (let attempt = 0; attempt < 180; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 1800));
+      const poll = await fetch(`/api/jobs/${encodeURIComponent(data.id)}`);
+      if (!poll.ok) throw new Error('连接中断，请从配对链接重新打开');
+      const job = await poll.json();
+      setImportStatus(job.message);
+      if (job.status === 'error') throw new Error(job.message);
+      if (job.status === 'done') {
+        showImportResult(job.title || '小红书帖子', job.body || job.comments[0]?.text || '');
+        $("importExcerpt").textContent = `已读取 ${job.count} 条评论样本 · 点击下面的原文选择想回应的观点`;
+        const selected = [...job.comments].sort((a,b) => Number(/应该|不该|凭什么|但是|不同意|根本|必须/.test(b.text)) - Number(/应该|不该|凭什么|但是|不同意|根本|必须/.test(a.text))).slice(0, 12);
+        $("commentSamples").innerHTML = selected.map((comment, index) => `<button type="button" data-comment="${index}"><small>评论 ${index + 1}</small>${escapeHtml(comment.text)}</button>`).join('');
+        $("commentSamples").querySelectorAll('button').forEach(button => button.addEventListener('click', () => { $("argumentInput").value = selected[Number(button.dataset.comment)].text.slice(0,500); }));
+        return;
+      }
+    }
+    throw new Error('等待超时，请检查电脑上的浏览器后重试');
+  } catch (error) {
+    setImportStatus(error.message || '读取失败，请检查电脑服务后重试', "error");
+  } finally {
+    importing = false;
+    $("readLinkBtn").disabled = false;
+    $("enterArenaBtn").disabled = false;
   }
+}
+
+function clearImportedContent() {
+  $("argumentInput").value = '';
+  $("commentSamples").innerHTML = '';
+  $("importResult").classList.add('hidden');
+}
+
+async function checkLocalService() {
+  try {
+    const response = await fetch('/api/health', {signal:AbortSignal.timeout(3000)});
+    const health = await response.json();
+    localReady = health.local && health.paired;
+  } catch (_) { localReady = false; }
+  $("connectionHint").textContent = localReady ? '电脑已连接 · 首次需在 Chrome 扫码登录' : '文字 / 截图可用 · 评论读取需连接电脑';
+  $("localHelp").classList.toggle('hidden', localReady);
 }
 
 function switchSource(source) {
@@ -244,7 +275,8 @@ function escapeHtml(text) {
 
 function startArena() {
   const importedArgument = $("argumentInput").value.trim();
-  state.take = normalizeTake(importedArgument || dramaInput.value);
+  if (!importedArgument && isXhsUrl(dramaInput.value)) { readXhsLink(); return; }
+  state.take = importedArgument || normalizeTake(dramaInput.value);
   state.round = 1;
   state.replies = [];
   state.lastScores = { clarity: 0, natural: 0, control: 0 };
@@ -337,6 +369,8 @@ function backToSetup() {
 }
 
 renderStarters();
+checkLocalService();
+dramaInput.addEventListener("input", clearImportedContent);
 dramaInput.addEventListener("input", updateCharCount);
 document.querySelectorAll(".source-tab").forEach(tab => tab.addEventListener("click", () => switchSource(tab.dataset.source)));
 $("readLinkBtn").addEventListener("click", readXhsLink);
@@ -350,6 +384,7 @@ $("clearImportBtn").addEventListener("click", () => {
   $("argumentInput").value = "";
 });
 $("surpriseBtn").addEventListener("click", () => {
+  clearImportedContent();
   dramaInput.value = starters[Math.floor(Math.random() * starters.length)].text;
   updateCharCount();
 });
