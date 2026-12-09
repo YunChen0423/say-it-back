@@ -112,6 +112,10 @@ def collect(job, url):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
+
     def log_message(self, *args):
         pass
 
@@ -155,7 +159,7 @@ class Handler(SimpleHTTPRequestHandler):
         origin = self.headers.get('Origin')
         if not self.paired() or (origin and origin != 'http://' + self.headers.get('Host', '')):
             return self.reply({'message': '请从配对链接打开此页面'}, 403)
-        if self.path in ('/api/model', '/api/scenes', '/api/reply', '/api/coach'):
+        if self.path in ('/api/model', '/api/scenes', '/api/reply', '/api/coach', '/api/phrase'):
             try:
                 limit = 36_000_000 if self.path == '/api/scenes' else 12000
                 length = int(self.headers.get('Content-Length', 0))
@@ -179,7 +183,9 @@ class Handler(SimpleHTTPRequestHandler):
                         scene_engine.API_KEY = previous
                         raise
                     return self.reply({'ready': True})
-                if self.path == '/api/coach':
+                if self.path == '/api/phrase':
+                    result = scene_engine.suggest_phrase(payload)
+                elif self.path == '/api/coach':
                     result = scene_engine.ask_coach(payload)
                 else:
                     result = scene_engine.new_scene(payload) if self.path == '/api/scenes' else scene_engine.reply_scene(payload)
@@ -211,8 +217,9 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--lan', action='store_true', help='Allow paired devices on the same Wi-Fi')
+    parser.add_argument('--port', type=int, default=4173, help='Local preview port')
     args = parser.parse_args()
-    server = ThreadingHTTPServer(('0.0.0.0' if args.lan else '127.0.0.1', 4173), partial(Handler, directory=str(ROOT / 'dist')))
-    print(f'电脑试用入口：http://127.0.0.1:4173/?pair={PAIR}', flush=True)
+    server = ThreadingHTTPServer(('0.0.0.0' if args.lan else '127.0.0.1', args.port), partial(Handler, directory=str(ROOT / 'dist')))
+    print(f'电脑试用入口：http://127.0.0.1:{args.port}/?pair={PAIR}', flush=True)
     print('手机同 Wi-Fi：将上面地址的 127.0.0.1 换成本机局域网 IP；请勿公开配对链接。', flush=True)
     server.serve_forever()

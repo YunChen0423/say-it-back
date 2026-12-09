@@ -166,7 +166,7 @@ kbd { display: inline-block; padding: 3px 6px; border: 1px solid #cc9f81; border
 .original-post { padding: 22px; border-bottom: 1px solid var(--line); }
 .user-row { display: flex; gap: 10px; align-items: center; }
 .user-row > span { margin-left: auto; color: var(--muted); }
-.avatar { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: white; }
+.avatar { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: white; object-fit:cover; background:#f0e5dd; }
 .avatar-orange { background: var(--orange); }
 .avatar-you { background: var(--purple); }
 .avatar-blue { background: #2386db; }
@@ -204,6 +204,45 @@ kbd { display: inline-block; padding: 3px 6px; border: 1px solid #cc9f81; border
 .phrase-earned small { margin-top: 5px; color: var(--muted); }
 
 footer { padding: 24px 5vw; border-top: 1px solid #a53119; display: flex; justify-content: space-between; color: #431309; font-size: 12px; }
+
+/* Keep the desktop preview in the same single-column layout as the phone. */
+body { max-width:430px; margin:0 auto; box-shadow:0 0 0 1px #541d14,0 24px 90px #25100d40; }
+html { background:#211714; }
+.topbar { height:64px; padding:0 18px; }
+.brand { font-size:18px; }
+.brand small { display:block; font-size:10px; margin-top:2px; }
+.setup-view { display:flex; flex-direction:column; align-items:stretch; gap:24px; padding:28px 16px 40px; }
+h1 { font-size:56px; line-height:1.02; }
+.lede { font-size:16px; margin:18px 0; }
+.proof-row { gap:5px; }
+.proof-row span { font-size:10px; padding:6px; }
+.setup-card { transform:none; padding:18px; box-shadow:4px 4px 0 var(--ink); }
+.starter-section { margin-top:8px; }
+.starter-section > div:first-child { display:block; }
+.starter-section h2 { font-size:28px; }
+.starter-grid { grid-template-columns:1fr; }
+.heat-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.arena-view { display:flex; flex-direction:column; gap:18px; padding:14px 10px 80px; }
+.arena-view > .feed-shell { order:0; width:100%;min-width:0; }
+.arena-view > .coach-panel { order:1; width:100%;position:static;display:block;max-height:none;overflow:visible; }
+.coach-panel .coach-heading { display:flex; }
+.coach-panel .secondary-button { display:block; }
+.original-post { padding:16px; }
+.original-post > #arenaTake { font-size:18px; }
+.comments { padding:6px 16px;max-height:none; }
+.comment.own { margin:0 -16px;padding-left:16px;padding-right:16px; }
+.reply-box { padding:14px 12px;gap:7px; }
+.reply-main { min-width:0; }
+.reply-actions { gap:8px;flex-wrap:wrap; }
+.reply-actions .text-button { font-size:12px; }
+.phrase-suggestion { margin-top:12px;padding:12px;border:1px solid #dc7c4e;border-radius:10px;background:#fff0d7; }
+.phrase-suggestion b { font-size:15px;line-height:1.5; }
+.phrase-suggestion p { font-size:13px;line-height:1.6;margin:7px 0; }
+.phrase-suggestion small { font-size:11px;line-height:1.6;color:var(--muted); }
+.coach-alert { right:max(12px,calc((100vw - 430px)/2 + 12px));bottom:16px;font-size:12px; }
+.comment-body { min-width:0;overflow-wrap:anywhere; }
+footer { display:block;padding:18px; }
+footer span { display:block;margin-top:4px; }
 
 @media (max-width: 860px) {
   .setup-view { grid-template-columns: 1fr; padding-top: 45px; }
@@ -243,3 +282,36 @@ footer { padding: 24px 5vw; border-top: 1px solid #a53119; display: flex; justif
   footer { display: block; }
   footer span { display: block; margin-top: 4px; }
 }
+
+/* A bounded phone workspace: only the selected panel scrolls. */
+body.in-arena { height:100dvh;min-height:0;overflow:hidden; }
+.in-arena main { height:calc(100dvh - 64px);min-height:0; }
+.in-arena footer { display:none; }
+.in-arena .arena-view { height:100%;padding:8px;gap:8px;overflow:hidden; }
+.arena-tabs { display:flex;width:100%;height:38px;flex-shrink:0;gap:24px;padding:0 12px;border-bottom:1px solid #25100d26; }
+.arena-tabs > button { position:relative;flex:0 0 auto;border:0;border-radius:0;padding:0 2px 9px;background:transparent;color:#642b20;font-size:13px;font-weight:500;white-space:nowrap; }
+.arena-tabs > button[aria-selected="true"] { color:var(--ink);font-weight:800; }
+.arena-tabs > button[aria-selected="true"]::after { content:"";position:absolute;bottom:0;left:50%;width:20px;height:3px;border-radius:3px;background:var(--ink);transform:translateX(-50%); }
+.arena-tabs > button:focus-visible { outline:2px solid var(--ink);outline-offset:2px; }
+#coachTabBadge { display:inline-grid;place-items:center;vertical-align:middle;background:var(--ink);border-radius:8px;color:#ffce32;min-width:14px;height:14px;padding:0 3px;margin-left:3px;font-size:9px; }
+.arena-view > .feed-shell { display:flex;flex-direction:column;flex:1;min-height:0;box-shadow:none; }
+.feed-header { flex-shrink:0;height:42px;padding:0 12px; }
+.feed-header #roundCounter { font-size:10px; }
+.thread-scroll { flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain; }
+.comments { overflow:visible;max-height:none; }
+.comment-actions button { border:0;background:none;padding:4px 0;color:var(--muted);font-size:12px; }
+.comment-actions button[aria-pressed="true"] { color:#d32b18; }
+.reply-box { flex-shrink:0;padding:10px; }
+.reply-box > .avatar { width:28px;height:28px;font-size:9px; }
+#replyInput { padding:9px;font-size:14px;max-height:90px; }
+.voice-actions { margin:5px 0;gap:8px; }
+.voice-actions button { padding:5px 8px;font-size:11px; }
+.voice-status:empty { display:none; }
+.reply-target { display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px; }
+.reply-target button { background:none;border:0;font-size:18px; }
+.phrase-suggestion { display:flex;gap:8px;align-items:flex-start;margin-top:8px;max-height:120px;overflow:auto;padding:9px; }
+.phrase-suggestion b { flex:1;font-size:13px; }
+.insert-phrase { flex-shrink:0;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:#ffce32;font-size:20px;color:var(--ink); }
+.arena-view > .coach-panel { flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:4px; }
+.coach-panel .coach-heading { margin:8px 0 14px; }
+.coach-chat-history { max-height:none; }

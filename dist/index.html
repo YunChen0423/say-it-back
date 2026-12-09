@@ -10,34 +10,33 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=portraits-20261030" />
+    <link rel="stylesheet" href="phone.css?v=feed-20261203" />
   </head>
   <body>
+    <div class="phone-status" aria-hidden="true"><b>9:41</b><span class="phone-island"></span><span>▮▮▮ &nbsp; ▰</span></div>
     <header class="topbar">
       <a class="brand" href="#" aria-label="不服来 Say 首页">
-        <span class="brand-mark">S!</span>
-        <span>不服来 Say <small>Say It Back</small></span>
+        <span class="brand-mark">!</span>
+        <span>不服来 Say</span>
       </a>
     </header>
 
     <main>
       <section id="setupView" class="setup-view">
-        <div class="hero-copy">
-          <p class="eyebrow">YOU HAVE A POINT. SAY IT.</p>
-          <h1>这话，<br>我有<em>意见。</em></h1>
-          <p class="lede">把想回的帖子带过来。<br>这一次，用英语说个痛快。</p>
-          <div class="proof-row">
-            <span>⚡ Express your take</span>
-            <span>🗯️ Fictional commenters</span>
-            <span>🧠 Private language coach</span>
-          </div>
-        </div>
-
+        <div class="discover-header"><div><b>发现</b><span>看不惯？点进去用英语说。</span></div><button id="openImportBtn" type="button" aria-label="带入自己的帖子">＋</button></div>
+        <nav class="feed-filters" aria-label="帖子分类"><button type="button" class="active" data-category="全部" aria-pressed="true">推荐</button><button type="button" data-category="粉圈" aria-pressed="false">粉圈</button><button type="button" data-category="游戏" aria-pressed="false">游戏</button><button type="button" data-category="综艺" aria-pressed="false">综艺</button></nav>
+        <div id="importStatus" class="import-status hidden" role="status" aria-live="polite"></div>
+        <div id="starterGrid" class="discovery-grid"></div>
+        <p class="feed-disclaimer">模拟帖子 · 英语表达练习 · 不发布到原平台</p>
+        <div id="importSheet" class="import-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="importSheetTitle">
+        <div class="sheet-scrim"></div>
         <div class="setup-card">
-          <div class="step-label"><span>01</span> 今天想聊什么？</div>
+          <div class="sheet-heading"><b id="importSheetTitle">带上你的帖子</b><button id="closeImportBtn" type="button" aria-label="关闭导入">×</button></div>
+          <div class="step-label">今天，哪句话惹到你了？</div>
           <div class="source-tabs" role="tablist" aria-label="Choose an import method">
-            <button class="source-tab active" data-source="link" type="button" role="tab" aria-selected="true">🔗 链接 / 文字</button>
-            <button class="source-tab" data-source="image" type="button" role="tab" aria-selected="false">🖼️ 粘贴 / 上传截图</button>
+            <button class="source-tab active" data-source="link" type="button" role="tab" aria-selected="true">链接 / 文字</button>
+            <button class="source-tab" data-source="image" type="button" role="tab" aria-selected="false">截图</button>
           </div>
           <div id="linkPanel" class="source-panel">
           <label class="sr-only" for="dramaInput">Paste a controversial opinion</label>
@@ -63,7 +62,6 @@
             <button id="scanImagesBtn" class="import-button" type="button" disabled><span>⌁</span><b>理解截图，进入英语评论区</b><small id="scanHint">理解帖子与评论 · 生成对应情景</small></button>
           </div>
 
-          <div id="importStatus" class="import-status hidden" aria-live="polite"></div>
           <div id="importResult" class="import-result hidden" inert>
             <div><span>IMPORT PREVIEW</span><button id="clearImportBtn" type="button">Clear</button></div>
             <strong id="importTitle">Post found</strong>
@@ -73,82 +71,79 @@
             <textarea id="argumentInput" maxlength="500" placeholder="Edit this into one arguable sentence…"></textarea>
           </div>
 
-          <div class="step-label second"><span>02</span> 想聊多刺激？</div>
+          <div class="step-label second">选个火力</div>
           <div class="heat-options" role="radiogroup" aria-label="Choose comment section intensity">
-            <button class="heat-option" data-heat="chill" type="button"><b>🙂 Chill</b><small>Friendly disagreement</small></button>
-            <button class="heat-option active" data-heat="spicy" type="button"><b>🌶️ Spicy</b><small>Confident pushback</small></button>
-            <button class="heat-option" data-heat="chaos" type="button"><b>🔥 Chaos</b><small>Internet at its finest</small></button>
+            <button class="heat-option" data-heat="chill" type="button"><b>微辣</b></button>
+            <button class="heat-option active" data-heat="spicy" type="button"><b>火辣</b></button>
+            <button class="heat-option" data-heat="chaos" type="button"><b>爆辣</b></button>
           </div>
-          <button id="enterArenaBtn" class="primary-button" type="button">开始英语接话 <span>→</span></button>
-          <p class="safety-note">截图、帖子与发言将交给你连接的 DeepSeek 理解。练习角色为 AI 模拟，不会发布到原平台。</p>
+          <button id="enterArenaBtn" class="primary-button" type="button">开怼 · 练英语</button>
+          <p class="safety-note">AI 模拟练习，不会发布到原平台 · 内容由 DeepSeek 处理</p>
         </div>
-
-        <div class="starter-section">
-          <div>
-            <p class="eyebrow">OR STEAL A STARTER</p>
-            <h2>Which bad take is hardest to ignore?</h2>
-          </div>
-          <div id="starterGrid" class="starter-grid"></div>
         </div>
       </section>
 
       <section id="arenaView" class="arena-view hidden" aria-live="polite">
-        <aside id="coachPanel" class="coach-panel">
+        <div class="note-nav"><button id="backHomeBtn" type="button" aria-label="返回首页">‹</button><b>笔记讨论</b><span>英语练习</span></div>
+        <nav class="arena-tabs" role="tablist" aria-label="情景页面">
+          <button id="threadTab" type="button" role="tab" aria-selected="true" aria-controls="threadPanel">评论区</button>
+          <button id="coachTab" type="button" role="tab" aria-selected="false" aria-controls="coachPanel">私教 Coach <span id="coachTabBadge" class="hidden">新</span></button>
+        </nav>
+        <aside id="coachPanel" class="coach-panel hidden" role="tabpanel" aria-labelledby="coachTab">
           <div class="coach-heading">
             <div class="coach-avatar">🧠</div>
             <div><b>私教 · Coach</b><small>只给你支招，不发到评论区</small></div>
           </div>
-          <div class="mission-card">
-            <span>YOUR MISSION</span>
-            <strong id="missionText">Disagree clearly without sounding defensive.</strong>
-          </div>
-          <div id="coachTip" class="coach-tip">
+          <strong id="missionText" hidden></strong>
+          <div id="coachTip" class="coach-tip hidden">
             <div class="coach-note-heading"><b>COACH'S NOTE</b><button id="coachBadge" type="button" class="hidden">新建议 · 已读 ✓</button></div>
-            <div id="coachNotes"><p>先说出你的观点，我会分析对方的招式，给你三种不同火力的表达。</p></div>
+            <div id="coachNotes"></div>
           </div>
           <section class="coach-chat" aria-label="私教问答">
             <b>这句怎么怼？直接问。</b>
             <div id="coachChat" class="coach-chat-history" role="log" aria-live="polite"></div>
             <form id="coachForm">
               <label for="coachInput" class="sr-only">问 Coach 一个表达问题</label>
-              <textarea id="coachInput" rows="2" maxlength="2000" placeholder="“别偷换概念”怎么说？我这句够自然吗？" required></textarea>
-              <button id="askCoachBtn" type="submit">问 Coach →</button>
+              <textarea id="coachInput" rows="2" maxlength="2000" placeholder="“别偷换概念”用英语怎么说才够有力？"></textarea>
+              <button id="askCoachBtn" type="submit">问 Coach</button>
             </form>
             <p id="coachStatus" role="status"></p>
           </section>
-          <button id="exitBtn" class="secondary-button" type="button">← Leave arena</button>
+          <button id="exitBtn" class="secondary-button" type="button">返回首页</button>
         </aside>
 
-        <div class="feed-shell">
+        <div id="threadPanel" class="feed-shell" role="tabpanel" aria-labelledby="threadTab">
           <div class="feed-header">
             <div>
               <span class="live-dot"></span>
-              <b>LIVE THREAD</b>
+              <b>评论</b>
             </div>
-            <div><span id="roundCounter">Round 1 of 3</span><button id="resetBtn" type="button">Reset</button></div>
+            <div><button id="resetBtn" type="button">重新练习</button></div>
           </div>
+          <div id="threadScroll" class="thread-scroll">
           <article class="original-post">
             <div class="user-row">
-              <div class="avatar avatar-orange">GG</div>
-              <div><b>@thread_starter</b><small>基于原帖改编 · AI 模拟情景</small></div>
+              <img class="avatar" src="assets/avatars/person-1.jpg" alt="发帖人头像" />
+              <div><b>发帖人</b><small class="post-author-label">作者</small></div>
               <span>•••</span>
             </div>
-            <p id="sceneSummary" class="scene-summary"></p>
-            <details class="source-details"><summary>查看识别到的原文片段</summary><p id="sourceExcerpt"></p></details>
             <p id="arenaTake"></p>
           </article>
           <div id="comments" class="comments"></div>
+          </div>
           <form id="replyForm" class="reply-box">
-            <div class="avatar avatar-you">YOU</div>
+            <img class="avatar avatar-you" src="assets/avatars/person-6.jpg" alt="我的头像" />
             <div class="reply-main">
+              <div id="replyTarget" class="reply-target hidden"><span></span><button type="button" aria-label="取消回复">×</button></div>
               <label class="sr-only" for="replyInput">Write your English reply</label>
-              <textarea id="replyInput" rows="2" maxlength="2000" placeholder="直接加入讨论，用英语说说你怎么看…" required></textarea>
+              <textarea id="replyInput" rows="1" maxlength="2000" placeholder="说说你的看法…" required></textarea>
               <div class="voice-actions"><button id="voiceBtn" type="button" aria-pressed="false">🎙 语音输入</button><label>听写语言 <select id="voiceLanguage"><option value="en-US">English</option><option value="zh-CN">中文</option></select></label></div>
-              <p id="voiceHint" class="voice-hint"></p><p id="voiceStatus" role="status" class="voice-status"></p>
+              <p id="voiceHint" class="sr-only"></p><p id="voiceStatus" role="status" class="voice-status"></p>
               <div class="reply-actions">
-                <button id="phraseBtn" class="text-button" type="button">✨ Give me a phrase</button>
-                <button id="postReplyBtn" class="post-button" type="submit">发送观点 →</button>
+                <button id="phraseBtn" class="text-button" type="button">帮我想一句</button>
+                <button id="postReplyBtn" class="post-button" type="submit">发送</button>
               </div>
+              <aside id="phraseSuggestion" class="phrase-suggestion hidden" aria-live="polite"></aside>
             </div>
           </form>
         </div>
@@ -178,6 +173,6 @@
     </main>
 
     <footer><span>不服来 Say · Say It Back</span><span>把想说的话，练成英语。</span></footer>
-    <script src="scene-app.js"></script>
+    <script src="scene-app.js?v=feed-20261203" ></script>
   </body>
 </html>
